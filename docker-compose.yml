@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  # --- API service (FastAPI) ---
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: code-runner-api:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - ARTIFACT_ROOT=/artifacts
+      - PYTHONUNBUFFERED=1
+    # The API needs the Docker socket to spawn per-run language containers (DOOD).
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - artifacts:/artifacts
+    depends_on:
+      - lang-verilog
+      - lang-systemverilog
+    restart: unless-stopped
+
+  # --- Build the Verilog runtime image (Icarus) ---
+  lang-verilog:
+    build:
+      context: .
+      dockerfile: docker-images/verilog.Dockerfile
+    image: lang-verilog:latest
+    command: ["true"]   # Build the image then exit immediately
+    restart: "no"
+
+  # --- Build the SystemVerilog runtime image (Verilator) ---
+  lang-systemverilog:
+    build:
+      context: .
+      dockerfile: docker-images/systemverilog.Dockerfile
+    image: lang-systemverilog:latest
+    command: ["true"]   # Build the image then exit immediately
+    restart: "no"
+
+volumes:
+  artifacts:

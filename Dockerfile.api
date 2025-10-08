@@ -1,0 +1,27 @@
+# Minimal Python + Docker CLI + tini + bash for /bin/bash -lc
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# Install docker CLI to let the API talk to the host daemon via /var/run/docker.sock
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      docker-cli tini bash ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install Python deps
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+# Copy the backend package
+COPY . /app/.
+
+# Artifacts location (mounted in compose)
+ENV ARTIFACT_ROOT=/artifacts
+
+EXPOSE 8080
+
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8080"]
