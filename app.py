@@ -16,12 +16,33 @@ from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException, Path
 from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from job_manager import JobManager
 from runtime_specs import LANGS
 
 app = FastAPI(title="Code Execution API")
+
+# --- CORS middleware ---
+# Configure allowed origins via env: ALLOW_ORIGINS="http://localhost:3000,https://example.com"
+_origins_env = os.environ.get("ALLOW_ORIGINS", "")
+_origins = [o.strip() for o in _origins_env.split(",") if o.strip()]
+# If not provided, default to allowing any origin (safe for local dev; tighten for prod).
+if not _origins:
+    _origins = ["*"]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_origins,
+    allow_credentials=False,                 # set True only if you use cookies/auth
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],                     # or a specific list like ["content-type", "authorization"]
+    expose_headers=[],                       # add names if you need to read custom headers from JS
+    max_age=600,                             # cache preflight responses (seconds)
+)
+
+# --- end CORS ---
 
 job_manager = JobManager(max_concurrency=int(os.environ.get("MAX_CONCURRENCY", 2)))
 

@@ -77,18 +77,19 @@ def systemverilog_commands(files: List[str], top_module: Optional[str], entry: O
 
     # 2) Compile & link (force SV, include current dir, output into obj_dir)
     cmd_compile_and_link = [
-    "bash", "-lc",
-    (
-        "set -e; "
-        "verilator -sv "
-        f"{top_flag}--binary --timing --trace "
-        "-Wall "
-        "-Wno-EOFNEWLINE -Wno-TIMESCALEMOD "
-        "--Mdir obj_dir -I. "
-        "-f filelist.f "
-        "-o sim_bin"
-    ),
-]
+        "bash", "-lc",
+        (
+            "set -e; "
+            "verilator -sv "
+            f"{top_flag}--binary --timing --trace "
+            "-Wall "
+            "--error-limit 0 "
+            "-Wno-EOFNEWLINE -Wno-BLKSEQ -Wno-TIMESCALEMOD -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL "
+            "--Mdir obj_dir -I. "
+            "-f filelist.f "
+            "-o sim_bin"
+        ),
+    ]
 
     # 3) Run from obj_dir; show diagnostics if missing
     cmd_run = [

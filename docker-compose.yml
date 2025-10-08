@@ -12,6 +12,7 @@ services:
     environment:
       - ARTIFACT_ROOT=/artifacts
       - PYTHONUNBUFFERED=1
+      - ALLOW_ORIGINS=http://localhost:3000
     # The API needs the Docker socket to spawn per-run language containers (DOOD).
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
